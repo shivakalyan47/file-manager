@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Explorer — Local File &amp; Folder Manager</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="sidebar-toggle-btn" class="icon-btn mobile-only" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand" id="brand-home-btn" role="button" tabindex="0" title="Go to Home">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+              <path d="M9 14l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Local Explorer</span>
+            <span class="brand-badge">On-Device</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="select-folder-btn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+          <span>Select Folder</span>
+        </button>
+
+        <button id="refresh-btn" class="btn btn-secondary" type="button" disabled title="Rescan current folder (Ctrl+R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          <span>Refresh</span>
+        </button>
+
+        <div class="dropdown-wrap" id="export-dropdown-wrap">
+          <button id="export-btn" class="btn btn-secondary" type="button" disabled title="Export directory structure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export</span>
+          </button>
+          <div id="export-menu" class="dropdown-menu hidden" role="menu">
+            <button type="button" class="dropdown-item" data-export="txt" role="menuitem">Export Tree as TXT</button>
+            <button type="button" class="dropdown-item" data-export="json" role="menuitem">Export Structure as JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="permission-pill" class="status-pill hidden" title="Current folder access mode">
+          <span class="status-dot"></span>
+          <span id="permission-pill-text">Read-Only</span>
+        </div>
+
+        <div class="segmented-control" role="group" aria-label="View mode">
+          <button id="view-tree-btn" class="seg-btn active" type="button" data-view="tree" title="Tree &amp; Explorer Split View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 10h6"/><path d="M7 15h10"/><path d="M7 5h4"/></svg>
+            <span>Tree</span>
+          </button>
+          <button id="view-list-btn" class="seg-btn" type="button" data-view="list" title="Full List View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>List</span>
+          </button>
+        </div>
+
+        <button id="inspector-toggle-btn" class="icon-btn active" type="button" title="Toggle Inspector &amp; Preview panel" aria-label="Toggle Inspector panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+
+        <button id="theme-toggle-btn" class="icon-btn" type="button" title="Toggle Light/Dark theme" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Unsupported Browser Banner -->
+    <div id="browser-warning-banner" class="alert-banner alert-danger hidden" role="alert">
+      <div class="alert-content">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>Unsupported Browser or Context:</strong>
+          <span id="browser-warning-text">Your browser does not support the File System Access API (<code>window.showDirectoryPicker</code>). Please open this app in desktop Microsoft Edge or Google Chrome via <code>http://localhost</code>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scanning Progress Bar -->
+    <div id="scan-progress-bar" class="scan-banner hidden" role="status" aria-live="polite">
+      <div class="scan-info">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="scan-status-text">Scanning directory...</span>
+      </div>
+      <div class="scan-actions">
+        <div class="progress-track"><div class="progress-indeterminate"></div></div>
+        <button id="cancel-scan-btn" class="btn btn-sm btn-danger-outline" type="button">Cancel Scan</button>
+      </div>
+    </div>
+
+      <!-- Main Workspace 3-Column Grid with Resizers -->
+    <div id="workspace" class="workspace">
+      <!-- Left Sidebar -->
+      <aside id="left-sidebar" class="sidebar" aria-label="Navigation and Filters">
+        <div class="sidebar-scroll">
+          <section class="nav-section">
+            <h2 class="nav-heading">Workspace</h2>
+            <button id="nav-home-btn" class="nav-item active" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Home</span>
+            </button>
+            <button id="nav-selected-folder-btn" class="nav-item" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+              <span id="nav-selected-folder-label" class="truncate">No folder selected</span>
+            </button>
+          </section>
+
+          <section class="nav-section" id="recent-section">
+            <div class="nav-heading-row">
+              <h2 class="nav-heading">Recent Selections</h2>
+              <button id="clear-recent-btn" class="link-btn hidden" type="button" title="Clear saved recent folders">Clear</button>
+            </div>
+            <div id="recent-list" class="recent-list">
+              <p class="empty-hint">No recent folders yet.</p>
+            </div>
+          </section>
+
+          <section class="nav-section">
+            <h2 class="nav-heading">File Type Filters</h2>
+            <div class="filter-list" id="type-filter-list">
+              <button class="filter-chip active" type="button" data-filter-type="all">
+                <span>All Items</span><span class="chip-count" id="count-all">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="image">
+                <span>Images</span><span class="chip-count" id="count-image">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="document">
+                <span>Documents &amp; PDF</span><span class="chip-count" id="count-document">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="code">
+                <span>Code &amp; Text</span><span class="chip-count" id="count-code">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="data">
+                <span>JSON / CSV / Data</span><span class="chip-count" id="count-data">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="media">
+                <span>Audio &amp; Video</span><span class="chip-count" id="count-media">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-filter-type="archive">
+                <span>Archives</span><span class="chip-count" id="count-archive">0</span>
+              </button>
+            </div>
+
+            <div class="ext-filter-wrap">
+              <label for="ext-filter-select" class="sr-only">Filter by extension</label>
+              <select id="ext-filter-select" class="select-input" disabled>
+                <option value="">All extensions</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="nav-section">
+            <h2 class="nav-heading">Insights &amp; Cleanup</h2>
+            <div class="filter-list" id="insight-filter-list">
+              <button class="filter-chip" type="button" data-insight="duplicates">
+                <span>Duplicate Filenames</span><span class="chip-count" id="count-duplicates">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-insight="empty">
+                <span>Empty Folders</span><span class="chip-count" id="count-empty">0</span>
+              </button>
+              <button class="filter-chip" type="button" data-insight="large">
+                <span>Large Files (&ge; 10 MB)</span><span class="chip-count" id="count-large">0</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="nav-section storage-card">
+            <h2 class="nav-heading">Storage Overview</h2>
+            <div class="storage-metrics">
+              <div class="metric-row">
+                <span>Total Size</span>
+                <strong id="stat-total-size">—</strong>
+              </div>
+              <div class="metric-row">
+                <span>Files</span>
+                <strong id="stat-total-files">0</strong>
+              </div>
+              <div class="metric-row">
+                <span>Folders</span>
+                <strong id="stat-total-folders">0</strong>
+              </div>
+            </div>
+            <div id="storage-bar" class="storage-bar" aria-hidden="true"></div>
+            <div id="storage-legend" class="storage-legend"></div>
+          </section>
+        </div>
+      </aside>
+
+      <div id="resizer-sidebar" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize · Double-click to reset"></div>
+
+      <!-- Main Panel -->
+      <main class="main-panel" aria-label="Directory Explorer">
+        <!-- Home / Welcome Screen -->
+        <section id="home-view" class="home-view">
+          <div class="hero-card">
+            <div class="hero-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                <circle cx="12" cy="13" r="2"/>
+                <path d="M12 15v2"/>
+              </svg>
+            </div>
+            <h1>Explore &amp; Manage Local Folders Safely</h1>
+            <p class="hero-subtitle">
+              Grant explicit permission to inspect any folder on your Windows PC right in your browser.
+              Everything runs 100% locally using the File System Access API — zero uploads, zero external servers.
+            </p>
+            <div class="hero-actions">
+              <button id="hero-select-btn" class="btn btn-primary btn-lg" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                <span>Select a Local Folder</span>
+              </button>
+            </div>
+            <div class="safety-grid">
+              <div class="safety-item">
+                <strong>Explicit Permission</strong>
+                <span>Windows prompts you before any folder can be read or modified.</span>
+              </div>
+              <div class="safety-item">
+                <strong>Permanent Deletion Guard</strong>
+                <span>Deletions always require confirmation and root folder deletion is blocked.</span>
+              </div>
+              <div class="safety-item">
+                <strong>Safe File Previews</strong>
+                <span>Inspect images, PDFs, JSON, CSV, text, and sandboxed HTML without running scripts.</span>
+              </div>
+            </div>
+            <p class="hero-note">
+              <strong>Browser Security Note:</strong> Chrome &amp; Edge block web apps from opening top-level Windows folders (<code>Downloads</code>, <code>Desktop</code>, <code>Documents</code>, <code>C:\</code>) directly. Select any <strong>subfolder inside them</strong> (e.g., <code>Downloads\extensions</code>) or another folder on your drive.
+            </p>
+          </div>
+        </section>
+
+        <!-- Explorer Workspace (shown when a folder is loaded) -->
+        <section id="explorer-view" class="explorer-view hidden">
+          <!-- Breadcrumb & Search Toolbar -->
+          <div class="explorer-header">
+            <nav id="breadcrumb-bar" class="breadcrumb-bar" aria-label="Folder path"></nav>
+
+            <div class="toolbar-controls">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="search-input" type="search" placeholder="Search files &amp; folders by name... (Ctrl+F)" autocomplete="off" />
+                <button id="clear-search-btn" class="icon-clear hidden" type="button" title="Clear search" aria-label="Clear search">&times;</button>
+              </div>
+
+              <div class="sort-controls">
+                <label for="sort-field" class="sr-only">Sort by</label>
+                <select id="sort-field" class="select-input">
+                  <option value="name">Sort: Name</option>
+                  <option value="size">Sort: Size</option>
+                  <option value="type">Sort: Type / Ext</option>
+                  <option value="modified">Sort: Modified Date</option>
+                </select>
+                <button id="sort-dir-btn" class="icon-btn" type="button" title="Toggle sort direction" aria-label="Toggle sort direction">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selection & Active Filter Action Bar -->
+          <div class="action-bar">
+            <div class="action-bar-left">
+              <label class="checkbox-label">
+                <input id="select-all-checkbox" type="checkbox" />
+                <span>Select all in view</span>
+              </label>
+              <span id="view-summary" class="muted-text">0 items</span>
+              <span id="active-filter-pill" class="filter-badge hidden">
+                <span id="active-filter-text"></span>
+                <button id="clear-filters-btn" type="button" title="Reset filters" aria-label="Reset filters">&times;</button>
+              </span>
+            </div>
+
+            <div class="action-bar-right">
+              <span id="selection-count-label" class="selection-badge hidden">0 selected</span>
+              <button id="grant-write-btn" class="btn btn-sm btn-warning hidden" type="button" title="Request read/write permission to enable deletion">
+                Enable Write Access
+              </button>
+              <button id="copy-names-btn" class="btn btn-sm btn-secondary hidden" type="button" title="Copy selected file/folder names">
+                Copy Names
+              </button>
+              <button id="clear-selection-btn" class="btn btn-sm btn-ghost hidden" type="button">
+                Clear
+              </button>
+              <button id="delete-selected-btn" class="btn btn-sm btn-danger hidden" type="button" title="Delete selected items permanently (Del)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>Delete Selected</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Content Area: Tree + Listing -->
+          <div id="explorer-panes" class="explorer-panes mode-tree">
+            <!-- Collapsible Directory Tree -->
+            <div id="tree-pane" class="tree-pane">
+              <div class="pane-subheader">
+                <span>Directory Tree</span>
+                <div class="pane-subheader-actions">
+                  <button id="expand-all-btn" class="link-btn" type="button" title="Expand all folders and subfolders">Expand All</button>
+                  <button id="collapse-all-btn" class="link-btn" type="button" title="Collapse all subfolders">Collapse All</button>
+                </div>
+              </div>
+              <div id="tree-container" class="tree-container" role="tree" aria-label="Folder structure"></div>
+            </div>
+
+            <div id="resizer-tree" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize directory tree" title="Drag to resize · Double-click to reset"></div>
+
+            <!-- File & Folder Listing -->
+            <div id="list-pane" class="list-pane">
+              <div class="list-table-head" role="row">
+                <div class="col-check"></div>
+                <button class="col-name sort-col" type="button" data-sort="name">Name</button>
+                <button class="col-ext sort-col" type="button" data-sort="type">Type</button>
+                <button class="col-size sort-col" type="button" data-sort="size">Size</button>
+                <button class="col-date sort-col" type="button" data-sort="modified">Modified</button>
+                <div class="col-actions">Actions</div>
+              </div>
+              <div id="list-container" class="list-container" role="grid" aria-label="Files and subfolders"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="resizer-details" class="resizer" role="separator" aria-orientation="vertical" aria-label="Resize inspector panel" title="Drag to resize · Double-click to reset"></div>
+
+      <!-- Right Panel: Details & Preview -->
+      <aside id="right-panel" class="details-panel" aria-label="Item Details and Preview">
+        <div class="details-header">
+          <h2>Inspector &amp; Preview</h2>
+          <button id="close-details-btn" class="icon-btn mobile-only" type="button" aria-label="Close details">&times;</button>
+        </div>
+        <div id="details-body" class="details-body">
+          <div class="empty-details">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <p>Select a file or folder to inspect metadata, folder sizes, and safe previews.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Status Footer -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="statusbar-left">
+        <span id="footer-status">Ready — No folder opened</span>
+      </div>
+      <div class="statusbar-right">
+        <span class="shortcut-hint">Shortcuts: <kbd>Ctrl+F</kbd> Search · <kbd>Ctrl+A</kbd> Select All · <kbd>Ctrl+Click</kbd> / <kbd>Shift+Click</kbd> Multi-select · <kbd>Del</kbd> Delete</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Permanent Deletion Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-danger">
+      <div class="modal-header">
+        <div class="modal-icon-danger" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <h3 id="delete-modal-title">Confirm Permanent Deletion</h3>
+          <p class="modal-subtitle">This action cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="warning-callout">
+          <strong>Warning: Permanent Deletion</strong>
+          <p>Files and folders deleted here are removed <strong>permanently</strong> from your disk and <strong>do NOT go to the Windows Recycle Bin</strong>.</p>
+        </div>
+
+        <div id="delete-summary-meta" class="delete-summary-meta"></div>
+        <ul id="delete-target-list" class="delete-target-list"></ul>
+      </div>
+
+      <div class="modal-footer">
+        <button id="delete-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="delete-confirm-btn" class="btn btn-danger" type="button">Permanently Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Error / Info Modal -->
+  <div id="message-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="message-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="message-modal-title">Notice</h3>
+      </div>
+      <div class="modal-body">
+        <div id="message-modal-body"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="message-modal-close" class="btn btn-primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
